@@ -3,6 +3,8 @@ import { Link, useParams } from 'react-router-dom'
 import { api, errorMessage } from '../api/client'
 import { useCart } from '../context/CartContext'
 import { formatPrice } from '../format'
+import ProductImage from '../components/ProductImage'
+import { BagIcon, ReturnIcon, ShieldIcon, TruckIcon } from '../components/Icons'
 
 export default function ProductDetailPage() {
   const { id } = useParams()
@@ -22,7 +24,7 @@ export default function ProductDetailPage() {
 
   if (error)
     return (
-      <div>
+      <div className="page">
         <Link to="/" className="back">
           ← Back to shop
         </Link>
@@ -47,21 +49,31 @@ export default function ProductDetailPage() {
   }
 
   return (
-    <div>
-      <Link to="/" className="back">
-        ← Back to shop
-      </Link>
-      <div className="card detail">
-        <div className="detail-thumb">
-          <span>{product.name.charAt(0).toUpperCase()}</span>
+    <div className="page">
+      <nav className="breadcrumb">
+        <Link to="/">Shop</Link> <span>/</span>{' '}
+        <Link to={`/?category=${product.category}`}>{product.category}</Link> <span>/</span>{' '}
+        <span className="current">{product.name}</span>
+      </nav>
+
+      <div className="detail">
+        <div className="detail-media">
+          <ProductImage src={product.imageUrl} name={product.name} size={900} />
         </div>
+
         <div className="detail-body">
-          <span className="tag">{product.category}</span>
+          <span className="chip static">{product.category}</span>
           <h1>{product.name}</h1>
           <p className="price big">{formatPrice(product.price)}</p>
           <p className="description">{product.description || 'No description provided.'}</p>
-          <p className={outOfStock ? 'stock out' : 'stock'}>
-            {outOfStock ? 'Out of stock' : `${product.stock} in stock`}
+
+          <p className={outOfStock ? 'stock out' : product.stock < 10 ? 'stock low' : 'stock'}>
+            <span className="dot" />
+            {outOfStock
+              ? 'Out of stock'
+              : product.stock < 10
+                ? `Only ${product.stock} left, order soon`
+                : 'In stock, ready to ship'}
           </p>
 
           {message && (
@@ -73,7 +85,7 @@ export default function ProductDetailPage() {
           <div className="buy-row">
             <div className="qty">
               <button
-                className="btn"
+                className="qty-btn"
                 onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                 disabled={quantity <= 1}
                 aria-label="Decrease quantity"
@@ -82,7 +94,7 @@ export default function ProductDetailPage() {
               </button>
               <span>{quantity}</span>
               <button
-                className="btn"
+                className="qty-btn"
                 onClick={() => setQuantity((q) => Math.min(product.stock, q + 1))}
                 disabled={quantity >= product.stock}
                 aria-label="Increase quantity"
@@ -90,10 +102,26 @@ export default function ProductDetailPage() {
                 +
               </button>
             </div>
-            <button className="btn btn-primary" disabled={outOfStock || adding} onClick={handleAdd}>
-              {adding ? 'Adding…' : 'Add to cart'}
+            <button
+              className="btn btn-primary btn-lg grow"
+              disabled={outOfStock || adding}
+              onClick={handleAdd}
+            >
+              <BagIcon /> {adding ? 'Adding…' : 'Add to cart'}
             </button>
           </div>
+
+          <ul className="assurances">
+            <li>
+              <TruckIcon /> Free delivery on orders over ₹999
+            </li>
+            <li>
+              <ReturnIcon /> Cancel anytime before it ships, and stock is restored
+            </li>
+            <li>
+              <ShieldIcon /> Secure checkout with JWT authentication
+            </li>
+          </ul>
         </div>
       </div>
     </div>

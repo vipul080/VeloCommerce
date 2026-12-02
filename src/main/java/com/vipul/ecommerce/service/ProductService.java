@@ -32,6 +32,7 @@ public class ProductService {
         product.setDescription(productRequest.getDescription());
         product.setStock(productRequest.getStock());
         product.setPrice(productRequest.getPrice());
+        product.setImageUrl(productRequest.getImageUrl());
 
         LocalDateTime now = LocalDateTime.now();
 
@@ -40,16 +41,7 @@ public class ProductService {
 
         Product savedProduct = productRepository.save(product);
 
-        return new ProductResponse(
-                savedProduct.getId(),
-                savedProduct.getName(),
-                savedProduct.getDescription(),
-                savedProduct.getPrice(),
-                savedProduct.getStock(),
-                savedProduct.getCategory(),
-                savedProduct.getCreatedAt(),
-                savedProduct.getUpdatedAt()
-        );
+        return toResponse(savedProduct);
     }
 
     public PageResponse<ProductResponse> getAllProducts(
@@ -64,16 +56,7 @@ public class ProductService {
             products = productRepository.findByCategory(category, pageable);
         }
 
-        List<ProductResponse> content = products.map(product -> new ProductResponse(
-                product.getId(),
-                product.getName(),
-                product.getDescription(),
-                product.getPrice(),
-                product.getStock(),
-                product.getCategory(),
-                product.getCreatedAt(),
-                product.getUpdatedAt()
-        )).toList();
+        List<ProductResponse> content = products.map(this::toResponse).toList();
 
         return new PageResponse<>(
                 content,
@@ -90,16 +73,7 @@ public class ProductService {
         Product product = productRepository.findById(id)
                 .orElseThrow(() -> new ProductNotFoundException("Product not found"));
 
-        return new ProductResponse(
-                product.getId(),
-                product.getName(),
-                product.getDescription(),
-                product.getPrice(),
-                product.getStock(),
-                product.getCategory(),
-                product.getCreatedAt(),
-                product.getUpdatedAt()
-        );
+        return toResponse(product);
     }
 
     @CacheEvict(value = "products", key = "#id")
@@ -113,20 +87,12 @@ public class ProductService {
         product.setPrice(request.getPrice());
         product.setStock(request.getStock());
         product.setCategory(request.getCategory());
+        product.setImageUrl(request.getImageUrl());
         product.setUpdatedAt(LocalDateTime.now());
 
         Product updatedProduct = productRepository.save(product);
 
-        return new ProductResponse(
-                updatedProduct.getId(),
-                updatedProduct.getName(),
-                updatedProduct.getDescription(),
-                updatedProduct.getPrice(),
-                updatedProduct.getStock(),
-                updatedProduct.getCategory(),
-                updatedProduct.getCreatedAt(),
-                updatedProduct.getUpdatedAt()
-        );
+        return toResponse(updatedProduct);
     }
 
     @CacheEvict(value = "products", key = "#id")
@@ -136,5 +102,19 @@ public class ProductService {
                 .orElseThrow(() -> new ProductNotFoundException("Product not found"));
 
         productRepository.delete(product);
+    }
+
+    private ProductResponse toResponse(Product product) {
+        return new ProductResponse(
+                product.getId(),
+                product.getName(),
+                product.getDescription(),
+                product.getPrice(),
+                product.getStock(),
+                product.getCategory(),
+                product.getCreatedAt(),
+                product.getUpdatedAt(),
+                product.getImageUrl()
+        );
     }
 }

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api, errorMessage } from '../api/client'
 import OrderCard from '../components/OrderCard'
+import ProductImage from '../components/ProductImage'
 import { formatPrice } from '../format'
 
 export default function AdminPage() {
@@ -36,7 +37,7 @@ export default function AdminPage() {
 
 /* ---------- Products ---------- */
 
-const EMPTY_FORM = { name: '', description: '', price: 0, stock: 0, category: '' }
+const EMPTY_FORM = { name: '', description: '', price: 0, stock: 0, category: '', imageUrl: '' }
 const ADMIN_PAGE_SIZE = 20
 
 function ProductsAdmin() {
@@ -94,6 +95,7 @@ function ProductsAdmin() {
             <thead>
               <tr>
                 <th>ID</th>
+                <th />
                 <th>Name</th>
                 <th>Category</th>
                 <th className="right">Price</th>
@@ -105,6 +107,9 @@ function ProductsAdmin() {
               {data.content.map((product) => (
                 <tr key={product.id}>
                   <td className="muted">{product.id}</td>
+                  <td>
+                    <ProductImage src={product.imageUrl} name={product.name} size={96} className="admin-thumb" />
+                  </td>
                   <td>{product.name}</td>
                   <td>
                     <span className="tag">{product.category}</span>
@@ -128,7 +133,7 @@ function ProductsAdmin() {
               ))}
               {data.content.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="center muted">
+                  <td colSpan={7} className="center muted">
                     No products yet.
                   </td>
                 </tr>
@@ -168,6 +173,7 @@ function ProductForm({ product, onCancel, onSaved }) {
           price: product.price,
           stock: product.stock,
           category: product.category,
+          imageUrl: product.imageUrl ?? '',
         }
       : EMPTY_FORM,
   )
@@ -181,8 +187,9 @@ function ProductForm({ product, onCancel, onSaved }) {
     setSaving(true)
     setError(null)
     try {
-      if (product) await api.updateProduct(product.id, form)
-      else await api.createProduct(form)
+      const body = { ...form, imageUrl: form.imageUrl.trim() || null }
+      if (product) await api.updateProduct(product.id, body)
+      else await api.createProduct(body)
       onSaved()
     } catch (err) {
       setError(errorMessage(err))
@@ -235,6 +242,19 @@ function ProductForm({ product, onCancel, onSaved }) {
             onChange={(e) => set('stock', Number(e.target.value))}
             required
           />
+        </label>
+        <label className="field span-2">
+          <span>Image URL</span>
+          <div className="image-field">
+            <input
+              type="url"
+              placeholder="https://images.unsplash.com/photo-…"
+              value={form.imageUrl}
+              onChange={(e) => set('imageUrl', e.target.value)}
+              maxLength={500}
+            />
+            <ProductImage src={form.imageUrl} name={form.name || '?'} className="admin-thumb" />
+          </div>
         </label>
         <label className="field span-2">
           <span>Description</span>

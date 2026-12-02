@@ -4,6 +4,8 @@ React storefront for the VeloCommerce Spring Boot API, built with Vite and React
 
 ## Features
 
+- One-click **Try the demo** login when the backend runs with `DEMO_MODE=true` (build with `VITE_DEMO_LOGIN=true`)
+- Product photos (`imageUrl`) on cards, product pages, cart and orders, with a placeholder when a product has none
 - Register / log in with JWT (token kept in `localStorage`, expired tokens log you out)
 - Product catalogue with category filter, sorting and pagination
 - Product detail page with quantity picker

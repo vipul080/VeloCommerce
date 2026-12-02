@@ -3,6 +3,8 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { api, errorMessage } from '../api/client'
 import { useCart } from '../context/CartContext'
 import { formatPrice } from '../format'
+import ProductImage from '../components/ProductImage'
+import { CheckIcon, PlusIcon, ReturnIcon, ShieldIcon, TruckIcon } from '../components/Icons'
 
 const SORTS = [
   { value: 'createdAt,desc', label: 'Newest' },
@@ -10,6 +12,7 @@ const SORTS = [
   { value: 'price,desc', label: 'Price: high to low' },
   { value: 'name,asc', label: 'Name: A–Z' },
 ]
+const CATEGORIES = ['electronics', 'fashion', 'home', 'books', 'sports']
 const PAGE_SIZE = 12
 
 export default function ProductsPage() {
@@ -20,14 +23,17 @@ export default function ProductsPage() {
 
   const [data, setData] = useState(null)
   const [error, setError] = useState(null)
-  const [categoryInput, setCategoryInput] = useState(category)
 
   useEffect(() => {
     let cancelled = false
-    setError(null)
     api
       .products({ page, size: PAGE_SIZE, sort, category: category || undefined })
-      .then((result) => !cancelled && setData(result))
+      .then((result) => {
+        if (!cancelled) {
+          setData(result)
+          setError(null)
+        }
+      })
       .catch((err) => !cancelled && setError(errorMessage(err)))
     return () => {
       cancelled = true
@@ -43,50 +49,55 @@ export default function ProductsPage() {
     setParams(next)
   }
 
-  const applyCategory = (event) => {
-    event.preventDefault()
-    updateParams({ category: categoryInput.trim(), page: null })
-  }
-
   return (
-    <section>
-      <div className="page-head">
-        <div>
-          <h1>Shop</h1>
-          {data && (
-            <p className="muted">
-              {data.totalElements} product{data.totalElements === 1 ? '' : 's'}
-              {category && (
-                <>
-                  {' '}
-                  in <strong>{category}</strong>
-                </>
-              )}
-            </p>
-          )}
+    <>
+      <section className="hero">
+        <div className="hero-copy">
+          <span className="eyebrow">New season · Free delivery over ₹999</span>
+          <h1>
+            Everyday essentials,
+            <br />
+            <span className="gradient-text">beautifully made.</span>
+          </h1>
+          <p>
+            Headphones, home goods, books and more, picked for quality and delivered fast. Add to
+            cart, check out in seconds and track every order.
+          </p>
+          <a href="#catalogue" className="btn btn-light btn-lg">
+            Shop the collection
+          </a>
         </div>
-        <div className="toolbar">
-          <form onSubmit={applyCategory} className="inline-form">
-            <input
-              placeholder="Filter by category"
-              value={categoryInput}
-              onChange={(e) => setCategoryInput(e.target.value)}
-            />
-            <button className="btn">Apply</button>
-            {category && (
-              <button
-                type="button"
-                className="btn btn-ghost"
-                onClick={() => {
-                  setCategoryInput('')
-                  updateParams({ category: null, page: null })
-                }}
-              >
-                Clear
-              </button>
+        <div className="hero-art" aria-hidden="true">
+          <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=520&h=520&fit=crop&auto=format&q=75" alt="" />
+          <img src="https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=360&h=360&fit=crop&auto=format&q=75" alt="" />
+          <img src="https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=360&h=360&fit=crop&auto=format&q=75" alt="" />
+        </div>
+      </section>
+
+      <section className="perks">
+        <div>
+          <TruckIcon /> <span>Fast, tracked delivery</span>
+        </div>
+        <div>
+          <ReturnIcon /> <span>Cancel any confirmed order</span>
+        </div>
+        <div>
+          <ShieldIcon /> <span>Secure JWT checkout</span>
+        </div>
+      </section>
+
+      <section id="catalogue" className="catalogue">
+        <div className="catalogue-head">
+          <div>
+            <h2>{category ? capitalize(category) : 'All products'}</h2>
+            {data && (
+              <p className="muted">
+                {data.totalElements} item{data.totalElements === 1 ? '' : 's'}
+              </p>
             )}
-          </form>
+          </div>
           <select
+            className="select"
             value={sort}
             onChange={(e) => updateParams({ sort: e.target.value, page: null })}
             aria-label="Sort products"
@@ -98,91 +109,129 @@ export default function ProductsPage() {
             ))}
           </select>
         </div>
-      </div>
 
-      {error && <div className="alert alert-error">{error}</div>}
-      {!data && !error && <div className="spinner" aria-label="Loading" />}
-      {data && data.content.length === 0 && (
-        <div className="empty">No products found{category ? ` in "${category}"` : ''}.</div>
-      )}
+        <div className="pills" role="tablist" aria-label="Categories">
+          <button
+            className={`pill ${category === '' ? 'active' : ''}`}
+            onClick={() => updateParams({ category: null, page: null })}
+          >
+            All
+          </button>
+          {CATEGORIES.map((c) => (
+            <button
+              key={c}
+              className={`pill ${category === c ? 'active' : ''}`}
+              onClick={() => updateParams({ category: c, page: null })}
+            >
+              {capitalize(c)}
+            </button>
+          ))}
+        </div>
 
-      {data && data.content.length > 0 && (
-        <>
-          <div className="grid">
-            {data.content.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
-          {data.totalPages > 1 && (
-            <div className="pagination">
-              <button
-                className="btn"
-                disabled={page === 0}
-                onClick={() => updateParams({ page: String(page - 1) })}
-              >
-                ← Previous
-              </button>
-              <span className="muted">
-                Page {page + 1} of {data.totalPages}
-              </span>
-              <button
-                className="btn"
-                disabled={page + 1 >= data.totalPages}
-                onClick={() => updateParams({ page: String(page + 1) })}
-              >
-                Next →
-              </button>
+        {error && <div className="alert alert-error">{error}</div>}
+        {!data && !error && <SkeletonGrid />}
+        {data && data.content.length === 0 && (
+          <div className="empty">Nothing here yet. Try another category.</div>
+        )}
+
+        {data && data.content.length > 0 && (
+          <>
+            <div className="grid">
+              {data.content.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
             </div>
-          )}
-        </>
-      )}
-    </section>
+            {data.totalPages > 1 && (
+              <div className="pagination">
+                <button
+                  className="btn"
+                  disabled={page === 0}
+                  onClick={() => updateParams({ page: String(page - 1) })}
+                >
+                  ← Previous
+                </button>
+                <span className="muted">
+                  Page {page + 1} of {data.totalPages}
+                </span>
+                <button
+                  className="btn"
+                  disabled={page + 1 >= data.totalPages}
+                  onClick={() => updateParams({ page: String(page + 1) })}
+                >
+                  Next →
+                </button>
+              </div>
+            )}
+          </>
+        )}
+      </section>
+    </>
+  )
+}
+
+const capitalize = (s) => s.charAt(0).toUpperCase() + s.slice(1)
+
+function SkeletonGrid() {
+  return (
+    <div className="grid" aria-label="Loading">
+      {Array.from({ length: 8 }, (_, i) => (
+        <div key={i} className="product-card skeleton">
+          <div className="skeleton-img" />
+          <div className="skeleton-line" />
+          <div className="skeleton-line short" />
+        </div>
+      ))}
+    </div>
   )
 }
 
 function ProductCard({ product }) {
   const { add } = useCart()
   const [state, setState] = useState('idle')
+  const [error, setError] = useState(null)
   const outOfStock = product.stock <= 0
+  const lowStock = !outOfStock && product.stock < 10
 
-  const handleAdd = async () => {
+  const handleAdd = async (event) => {
+    event.preventDefault()
     setState('adding')
+    setError(null)
     try {
       await add(product.id, 1)
       setState('added')
       setTimeout(() => setState('idle'), 1500)
     } catch (err) {
-      setState(errorMessage(err))
+      setState('idle')
+      setError(errorMessage(err))
     }
   }
 
-  const failed = !['idle', 'adding', 'added'].includes(state)
-
   return (
-    <article className="card product-card">
-      <Link to={`/products/${product.id}`} className="product-thumb">
-        <span>{product.name.charAt(0).toUpperCase()}</span>
-      </Link>
-      <div className="product-body">
-        <span className="tag">{product.category}</span>
-        <Link to={`/products/${product.id}`} className="product-name">
-          {product.name}
-        </Link>
-        <div className="product-meta">
-          <strong className="price">{formatPrice(product.price)}</strong>
-          <span className={outOfStock ? 'stock out' : 'stock'}>
-            {outOfStock ? 'Out of stock' : `${product.stock} in stock`}
-          </span>
-        </div>
+    <Link to={`/products/${product.id}`} className="product-card">
+      <div className="product-media">
+        <ProductImage src={product.imageUrl} name={product.name} size={500} />
+        <span className="chip">{product.category}</span>
+        {outOfStock && <span className="stock-flag out">Sold out</span>}
+        {lowStock && <span className="stock-flag">Only {product.stock} left</span>}
         <button
-          className="btn btn-primary btn-block"
+          className={`quick-add ${state === 'added' ? 'done' : ''}`}
           disabled={outOfStock || state === 'adding'}
           onClick={handleAdd}
+          aria-label={`Add ${product.name} to cart`}
+          title="Add to cart"
         >
-          {state === 'adding' ? 'Adding…' : state === 'added' ? 'Added ✓' : 'Add to cart'}
+          {state === 'added' ? <CheckIcon /> : <PlusIcon />}
         </button>
-        {failed && <p className="error-text">{state}</p>}
       </div>
-    </article>
+      <div className="product-body">
+        <h3 className="product-name">{product.name}</h3>
+        <p className="product-desc">{product.description}</p>
+        <div className="product-meta">
+          <strong className="price">{formatPrice(product.price)}</strong>
+          {state === 'added' && <span className="added-note">Added to cart</span>}
+        </div>
+        {error && <p className="error-text">{error}</p>}
+      </div>
+    </Link>
   )
 }

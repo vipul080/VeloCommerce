@@ -1,0 +1,6 @@
+.git
+.env
+target
+frontend
+deploy
+*.md

@@ -76,7 +76,8 @@ public class OrderService {
                 item.getProduct().getName(),
                 item.getQuantity(),
                 item.getPrice(),
-                subtotal
+                subtotal,
+                item.getProduct().getImageUrl()
         );
     }
 

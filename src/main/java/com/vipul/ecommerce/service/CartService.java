@@ -108,7 +108,8 @@ public class CartService {
                             product.getName(),
                             product.getPrice(),
                             item.getQuantity(),
-                            subtotal
+                            subtotal,
+                            product.getImageUrl()
                     );
                 })
                 .toList();

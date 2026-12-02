@@ -35,6 +35,9 @@ public class Product {
 
     private String category;
 
+    @Column(length = 500)
+    private String imageUrl;
+
     private LocalDateTime createdAt;
 
     private LocalDateTime updatedAt;

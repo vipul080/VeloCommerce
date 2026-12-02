@@ -19,5 +19,10 @@ public class CartItemResponse {
     private BigDecimal price;
     private Integer quantity;
     private BigDecimal subtotal;
+    private String imageUrl;
 
+    public CartItemResponse(Long productId, String productName, BigDecimal price,
+                            Integer quantity, BigDecimal subtotal) {
+        this(productId, productName, price, quantity, subtotal, null);
+    }
 }

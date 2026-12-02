@@ -1,4 +1,5 @@
 import { formatDate, formatPrice } from '../format'
+import ProductImage from './ProductImage'
 import StatusBadge from './StatusBadge'
 
 export default function OrderCard({ order, actions }) {
@@ -14,7 +15,13 @@ export default function OrderCard({ order, actions }) {
       <ul className="order-items">
         {order.items.map((item) => (
           <li key={item.productId}>
-            <span>
+            <ProductImage
+              src={item.imageUrl}
+              name={item.productName}
+              size={120}
+              className="order-thumb"
+            />
+            <span className="order-item-name">
               {item.productName} <span className="muted">× {item.quantity}</span>
             </span>
             <span>{formatPrice(item.subtotal)}</span>

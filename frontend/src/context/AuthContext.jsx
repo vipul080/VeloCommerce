@@ -31,8 +31,7 @@ export function AuthProvider({ children }) {
       .finally(() => setLoading(false))
   }, [])
 
-  const login = useCallback(async (credentials) => {
-    const { token } = await api.login(credentials)
+  const startSession = useCallback(async (token) => {
     tokenStore.set(token)
     try {
       setUser(await api.me())
@@ -41,6 +40,19 @@ export function AuthProvider({ children }) {
       throw error
     }
   }, [])
+
+  const login = useCallback(
+    async (credentials) => {
+      const { token } = await api.login(credentials)
+      await startSession(token)
+    },
+    [startSession],
+  )
+
+  const demoLogin = useCallback(async () => {
+    const { token } = await api.demoLogin()
+    await startSession(token)
+  }, [startSession])
 
   const register = useCallback(
     async (details) => {
@@ -51,8 +63,8 @@ export function AuthProvider({ children }) {
   )
 
   const value = useMemo(
-    () => ({ user, loading, login, register, logout }),
-    [user, loading, login, register, logout],
+    () => ({ user, loading, login, demoLogin, register, logout }),
+    [user, loading, login, demoLogin, register, logout],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

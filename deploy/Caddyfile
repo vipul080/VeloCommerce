@@ -1,0 +1,25 @@
+# SITE_ADDRESS is a domain (e.g. velocommerce.duckdns.org) for automatic HTTPS,
+# or ":80" for plain HTTP while testing.
+{$SITE_ADDRESS} {
+	encode zstd gzip
+
+	# REST API and its interactive docs go to Spring Boot
+	@backend path /api/* /swagger-ui* /swagger-ui/* /v3/api-docs*
+	handle @backend {
+		reverse_proxy backend:8081
+	}
+
+	# Everything else is the React app; unknown paths fall back to index.html
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+}

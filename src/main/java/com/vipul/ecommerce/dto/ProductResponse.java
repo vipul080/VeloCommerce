@@ -23,4 +23,11 @@ public class ProductResponse {
     private String category;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+    private String imageUrl;
+
+    public ProductResponse(Long id, String name, String description, BigDecimal price,
+                           Integer stock, String category,
+                           LocalDateTime createdAt, LocalDateTime updatedAt) {
+        this(id, name, description, price, stock, category, createdAt, updatedAt, null);
+    }
 }

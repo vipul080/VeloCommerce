@@ -37,4 +37,13 @@ public class ProductRequest {
     @NotBlank
     @Size(max = 100)
     private String category;
+
+    /** Optional link to a product photo. */
+    @Size(max = 500)
+    private String imageUrl;
+
+    public ProductRequest(String name, String description, BigDecimal price,
+                          Integer stock, String category) {
+        this(name, description, price, stock, category, null);
+    }
 }

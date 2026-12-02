@@ -75,6 +75,7 @@ const json = (body) => JSON.stringify(body)
 
 export const api = {
   login: (body) => request('/api/users/login', { method: 'POST', body: json(body) }),
+  demoLogin: () => request('/api/users/demo-login', { method: 'POST' }),
   register: (body) => request('/api/users/register', { method: 'POST', body: json(body) }),
   me: () => request('/api/users/me'),
 

@@ -4,28 +4,36 @@ A RESTful e-commerce backend built with **Java 21 and Spring Boot**. The proje
 
 ## Live Demo
 
-The backend is deployed on Render and can be accessed through Swagger UI:
+The project runs in two places. Both expose the same REST API with interactive Swagger UI docs.
 
-**Swagger UI:**  
-```text
-https://velocommerce.onrender.com/swagger-ui/index.html
-```
-Swagger UI provides interactive documentation for the REST API and allows
-API endpoints to be tested directly from the browser.
+### Full app on Oracle Cloud (frontend + API)
 
-**Base URL:**
+| What | Link |
+|---|---|
+| **Storefront** (React) | https://140-245-202-165.sslip.io |
+| **API docs** (Swagger UI) | https://140-245-202-165.sslip.io/swagger-ui/index.html |
+| OpenAPI spec (JSON) | https://140-245-202-165.sslip.io/v3/api-docs |
 
-```text
-https://velocommerce.onrender.com
-```
-The deployed application uses:
-- Render Web Service
-- Render PostgreSQL
-- Render Valkey/Redis
-- Environment variables for database, Redis, and JWT configuration
-- Docker for the application build and runtime
+Click **Try the demo** on the login page to sign in as a shared demo customer without registering. The
+catalogue comes pre-filled with sample products.
 
-The application reads Render's `PORT` environment variable, so the deployed server port is assigned by the platform rather than being fixed to the local development port.
+Runs on an Oracle Cloud Always Free VM with Docker Compose: Caddy (React app + automatic HTTPS) in front of
+Spring Boot, PostgreSQL and Redis. The VM is always on, so there is no cold start. Setup details are in
+[deploy/README.md](deploy/README.md).
+
+### API on Render
+
+| What | Link |
+|---|---|
+| **API docs** (Swagger UI) | https://velocommerce.onrender.com/swagger-ui/index.html |
+| Base URL | https://velocommerce.onrender.com |
+
+The original backend-only deployment, using a Render Web Service, Render PostgreSQL and Render Key Value (Redis),
+built with Docker. Render's free tier sleeps when idle, so **the first request can take up to a minute** while
+the service wakes up.
+
+Swagger UI documents every endpoint and lets you call them from the browser. Register and log in through
+`/api/users`, then click **Authorize** and paste the JWT to call protected endpoints.
 
 ## Frontend
 
