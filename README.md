@@ -27,6 +27,16 @@ The deployed application uses:
 
 The application reads Render's `PORT` environment variable, so the deployed server port is assigned by the platform rather than being fixed to the local development port.
 
+## Frontend
+
+A React storefront lives in [`frontend/`](frontend/README.md). It covers login and registration, the product catalogue, cart, checkout, order history, and an admin area for products and order status.
+
+```bash
+cd frontend
+npm install
+npm run dev   # http://localhost:5173, proxies /api to the backend on :8081
+```
+
 ## Features
 
 - User registration and login
