@@ -1,5 +1,9 @@
 # VeloCommerce
 
+**[Live storefront](https://140-245-202-165.sslip.io)** · **[API docs on Oracle Cloud](https://140-245-202-165.sslip.io/swagger-ui/index.html)** · **[API docs on Render](https://velocommerce.onrender.com/swagger-ui/index.html)**
+
+> On the storefront, click **Try the demo** to sign in without registering. The Render API sleeps when idle, so its first load can take up to a minute.
+
 A RESTful e-commerce backend built with **Java 21 and Spring Boot**. The project focuses on real backend concepts such as JWT authentication, role-based security, JPA entity relationships, cart and order workflows, transactional stock management, optimistic locking, Redis caching, asynchronous processing, custom exception handling, Swagger/OpenAPI documentation, and unit testing.
 
 ## Live Demo
